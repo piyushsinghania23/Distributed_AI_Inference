@@ -98,6 +98,30 @@ curl -X POST "http://<API_PUBLIC_IP>:8080/v1/infer" \
   }'
 ```
 
+## Deploy on Render
+
+This repository includes a Render Blueprint at `render.yaml` that deploys:
+
+- 1 private service: `distributed-ai-engine` (iiidev engine image)
+- 3 background workers: `model`, `caller`, `state`
+- 1 web service: `distributed-ai-api`
+
+### Steps
+
+1. Push this repository to GitHub (already done if you're reading this from your repo).
+2. In Render Dashboard, click **New +** -> **Blueprint**.
+3. Select this repository and branch (`main`).
+4. Confirm `render.yaml` is detected at repo root.
+5. Click **Apply** / **Deploy Blueprint**.
+6. After deploy succeeds, open the `distributed-ai-api` service URL.
+
+### Notes
+
+- The blueprint uses `starter` plans because Render free plans don't support private services and background workers.
+- First model boot may take time while `distilgpt2` downloads.
+- State history is persisted on a small disk attached to `distributed-ai-state-worker`.
+- API health endpoint is `/health`.
+
 ## Redeploy From Scratch (Fresh AWS Account)
 
 1. Install prerequisites: Terraform, AWS CLI, and an AWS key pair.

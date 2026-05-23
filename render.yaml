@@ -1,0 +1,73 @@
+services:
+  - type: pserv
+    name: distributed-ai-engine
+    runtime: image
+    plan: starter
+    image:
+      url: docker.io/iiidev/iii:latest
+    dockerCommand: --use-default-config --no-update-check
+
+  - type: worker
+    name: distributed-ai-model-worker
+    runtime: python
+    plan: starter
+    buildCommand: pip install -r workers/model-worker/requirements.txt
+    startCommand: bash -lc 'export III_URL="ws://${ENGINE_HOSTPORT}"; cd workers/model-worker; python worker.py'
+    envVars:
+      - key: ENGINE_HOSTPORT
+        fromService:
+          type: pserv
+          name: distributed-ai-engine
+          property: hostport
+      - key: MODEL_ID
+        value: distilgpt2
+      - key: MODEL_FALLBACK_ID
+        value: sshleifer/tiny-gpt2
+      - key: MODEL_PRELOAD_ON_STARTUP
+        value: "0"
+
+  - type: worker
+    name: distributed-ai-caller-worker
+    runtime: node
+    plan: starter
+    buildCommand: cd workers/caller-worker && npm ci
+    startCommand: bash -lc 'export III_URL="ws://${ENGINE_HOSTPORT}"; cd workers/caller-worker; npm run start'
+    envVars:
+      - key: ENGINE_HOSTPORT
+        fromService:
+          type: pserv
+          name: distributed-ai-engine
+          property: hostport
+
+  - type: worker
+    name: distributed-ai-state-worker
+    runtime: node
+    plan: starter
+    buildCommand: cd workers/state-worker && npm ci
+    startCommand: bash -lc 'export III_URL="ws://${ENGINE_HOSTPORT}"; cd workers/state-worker; npm run start'
+    disk:
+      name: history-disk
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: ENGINE_HOSTPORT
+        fromService:
+          type: pserv
+          name: distributed-ai-engine
+          property: hostport
+      - key: HISTORY_PATH
+        value: /var/data/distributed-ai-history.json
+
+  - type: web
+    name: distributed-ai-api
+    runtime: python
+    plan: starter
+    healthCheckPath: /health
+    buildCommand: pip install -r api-gateway/requirements.txt
+    startCommand: bash -lc 'export III_URL="ws://${ENGINE_HOSTPORT}"; cd api-gateway; uvicorn app:app --host 0.0.0.0 --port ${PORT}'
+    envVars:
+      - key: ENGINE_HOSTPORT
+        fromService:
+          type: pserv
+          name: distributed-ai-engine
+          property: hostport
