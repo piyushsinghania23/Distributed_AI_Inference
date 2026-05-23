@@ -1,0 +1,16 @@
+[Unit]
+Description=iii Engine (Docker)
+After=network-online.target docker.service
+Wants=network-online.target
+Requires=docker.service
+
+[Service]
+Type=simple
+Restart=always
+RestartSec=5
+ExecStartPre=-/usr/bin/docker rm -f iii-engine
+ExecStart=/usr/bin/docker run --name iii-engine --network host --pull always iiidev/iii:latest --use-default-config
+ExecStop=/usr/bin/docker stop iii-engine
+
+[Install]
+WantedBy=multi-user.target

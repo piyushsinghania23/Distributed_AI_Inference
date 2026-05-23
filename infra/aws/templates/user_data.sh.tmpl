@@ -1,0 +1,46 @@
+#!/bin/bash
+set -euxo pipefail
+
+ROLE="${role}"
+REPO_URL="${repo_url}"
+REPO_REF="${repo_ref}"
+ENGINE_URL="${engine_url}"
+API_PORT="${api_port}"
+
+export DEBIAN_FRONTEND=noninteractive
+apt-get update -y
+apt-get install -y git curl ca-certificates gnupg lsb-release
+
+cd /tmp
+if [ ! -d /opt/distributed-ai ]; then
+  git clone "${REPO_URL}" /opt/distributed-ai
+fi
+
+cd /opt/distributed-ai
+git fetch --all --tags
+git checkout "${REPO_REF}" || true
+git reset --hard "origin/${REPO_REF}" || true
+
+chmod +x scripts/*.sh
+
+case "${ROLE}" in
+  engine)
+    bash scripts/bootstrap-engine.sh "${REPO_URL}" "${REPO_REF}"
+    ;;
+  model-worker)
+    bash scripts/bootstrap-model-worker.sh "${REPO_URL}" "${REPO_REF}" "${ENGINE_URL}"
+    ;;
+  caller-worker)
+    bash scripts/bootstrap-caller-worker.sh "${REPO_URL}" "${REPO_REF}" "${ENGINE_URL}"
+    ;;
+  state-worker)
+    bash scripts/bootstrap-state-worker.sh "${REPO_URL}" "${REPO_REF}" "${ENGINE_URL}"
+    ;;
+  api-gateway)
+    bash scripts/bootstrap-api-gateway.sh "${REPO_URL}" "${REPO_REF}" "${ENGINE_URL}" "${API_PORT}"
+    ;;
+  *)
+    echo "Unknown role: ${ROLE}" >&2
+    exit 1
+    ;;
+esac

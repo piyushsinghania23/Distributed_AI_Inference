@@ -1,0 +1,360 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Distributed AI Inference</title>
+    <style>
+      :root {
+        --bg-top: #0d1b2a;
+        --bg-bottom: #14213d;
+        --panel: rgba(255, 255, 255, 0.08);
+        --panel-border: rgba(255, 255, 255, 0.18);
+        --text-main: #fefefe;
+        --text-muted: #d5d9e2;
+        --accent: #ff9f1c;
+        --accent-2: #2ec4b6;
+        --danger: #ff595e;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      body {
+        margin: 0;
+        min-height: 100vh;
+        font-family: "Space Grotesk", "Avenir Next", "Segoe UI", sans-serif;
+        color: var(--text-main);
+        background:
+          radial-gradient(circle at 10% 15%, rgba(255, 159, 28, 0.25), transparent 35%),
+          radial-gradient(circle at 85% 80%, rgba(46, 196, 182, 0.25), transparent 40%),
+          linear-gradient(140deg, var(--bg-top), var(--bg-bottom));
+      }
+
+      .page {
+        width: min(1120px, 92vw);
+        margin: 2rem auto 3rem;
+        display: grid;
+        grid-template-columns: 1.3fr 0.9fr;
+        gap: 1rem;
+        animation: rise 450ms ease-out;
+      }
+
+      .card {
+        background: var(--panel);
+        border: 1px solid var(--panel-border);
+        border-radius: 16px;
+        backdrop-filter: blur(4px);
+      }
+
+      .hero {
+        grid-column: 1 / -1;
+        padding: 1rem 1.1rem;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+      }
+
+      h1 {
+        margin: 0;
+        font-size: clamp(1.15rem, 2.4vw, 1.8rem);
+        letter-spacing: 0.3px;
+      }
+
+      .badge {
+        font-size: 0.8rem;
+        color: #07141f;
+        background: linear-gradient(90deg, var(--accent), #ffbf69);
+        border-radius: 999px;
+        padding: 0.35rem 0.65rem;
+        font-weight: 700;
+      }
+
+      .left {
+        padding: 1rem;
+      }
+
+      .right {
+        padding: 1rem;
+      }
+
+      label {
+        display: block;
+        margin-bottom: 0.42rem;
+        color: var(--text-muted);
+        font-size: 0.92rem;
+      }
+
+      textarea,
+      input[type="number"] {
+        width: 100%;
+        border: 1px solid rgba(255, 255, 255, 0.24);
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.25);
+        color: var(--text-main);
+        padding: 0.72rem;
+        font: inherit;
+      }
+
+      textarea {
+        min-height: 160px;
+        resize: vertical;
+      }
+
+      .grid {
+        margin-top: 0.85rem;
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 0.75rem;
+      }
+
+      .actions {
+        margin-top: 0.9rem;
+        display: flex;
+        gap: 0.6rem;
+      }
+
+      button {
+        border: 0;
+        border-radius: 10px;
+        padding: 0.66rem 0.95rem;
+        font: inherit;
+        font-weight: 700;
+        cursor: pointer;
+      }
+
+      .primary {
+        background: linear-gradient(90deg, var(--accent), #ffbf69);
+        color: #112033;
+      }
+
+      .secondary {
+        background: linear-gradient(90deg, var(--accent-2), #76e4da);
+        color: #112033;
+      }
+
+      .output {
+        margin-top: 1rem;
+        padding: 0.8rem;
+        border: 1px dashed rgba(255, 255, 255, 0.28);
+        border-radius: 10px;
+        background: rgba(0, 0, 0, 0.18);
+      }
+
+      .small {
+        font-size: 0.82rem;
+        color: var(--text-muted);
+      }
+
+      .result {
+        margin-top: 0.48rem;
+        white-space: pre-wrap;
+        line-height: 1.4;
+      }
+
+      .history-list {
+        margin-top: 0.8rem;
+        display: flex;
+        flex-direction: column;
+        gap: 0.65rem;
+        max-height: 68vh;
+        overflow: auto;
+        padding-right: 0.2rem;
+      }
+
+      .history-item {
+        border: 1px solid rgba(255, 255, 255, 0.18);
+        border-radius: 10px;
+        padding: 0.62rem;
+        background: rgba(0, 0, 0, 0.2);
+      }
+
+      .history-item .prompt {
+        margin: 0 0 0.35rem;
+        font-weight: 600;
+      }
+
+      .history-item .completion {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 0.9rem;
+        line-height: 1.35;
+      }
+
+      .status {
+        margin-top: 0.65rem;
+        min-height: 1.2rem;
+        font-size: 0.9rem;
+        color: var(--text-muted);
+      }
+
+      .status.error {
+        color: var(--danger);
+      }
+
+      @media (max-width: 930px) {
+        .page {
+          grid-template-columns: 1fr;
+        }
+      }
+
+      @keyframes rise {
+        from {
+          opacity: 0;
+          transform: translateY(10px);
+        }
+        to {
+          opacity: 1;
+          transform: translateY(0);
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="page">
+      <section class="hero card">
+        <h1>Distributed AI Inference</h1>
+        <span class="badge">JSON API + RPC Mesh</span>
+      </section>
+
+      <section class="left card">
+        <form id="infer-form">
+          <label for="prompt">Prompt</label>
+          <textarea id="prompt" name="prompt" required>Explain distributed inference in one sentence.</textarea>
+
+          <div class="grid">
+            <div>
+              <label for="max_new_tokens">Max New Tokens</label>
+              <input id="max_new_tokens" name="max_new_tokens" type="number" min="1" max="128" value="32" />
+            </div>
+            <div>
+              <label for="temperature">Temperature (0.1 - 2.0)</label>
+              <input id="temperature" name="temperature" type="number" min="0.1" max="2" step="0.05" value="0.35" />
+            </div>
+          </div>
+
+          <div class="actions">
+            <button class="primary" id="run-btn" type="submit">Run Inference</button>
+            <button class="secondary" id="clear-btn" type="button">Clear</button>
+          </div>
+        </form>
+
+        <div class="output">
+          <div class="small" id="meta-line">No request yet.</div>
+          <div class="result" id="completion-text">Output will appear here.</div>
+        </div>
+
+        <div class="status" id="status"></div>
+      </section>
+
+      <aside class="right card">
+        <div style="display:flex; justify-content:space-between; align-items:center;">
+          <strong>Recent History</strong>
+          <button class="secondary" id="refresh-btn" type="button">Refresh</button>
+        </div>
+        <div class="history-list" id="history-list">
+          <div class="small">Loading history...</div>
+        </div>
+      </aside>
+    </main>
+
+    <script>
+      const form = document.getElementById("infer-form");
+      const runBtn = document.getElementById("run-btn");
+      const clearBtn = document.getElementById("clear-btn");
+      const refreshBtn = document.getElementById("refresh-btn");
+      const completionText = document.getElementById("completion-text");
+      const metaLine = document.getElementById("meta-line");
+      const historyList = document.getElementById("history-list");
+      const statusLine = document.getElementById("status");
+
+      function setStatus(message, isError = false) {
+        statusLine.textContent = message;
+        statusLine.classList.toggle("error", isError);
+      }
+
+      function escapeHtml(raw) {
+        return raw
+          .replaceAll("&", "&amp;")
+          .replaceAll("<", "&lt;")
+          .replaceAll(">", "&gt;");
+      }
+
+      async function loadHistory() {
+        try {
+          const res = await fetch("/v1/history?limit=12");
+          if (!res.ok) {
+            throw new Error("Failed to load history");
+          }
+          const data = await res.json();
+          const items = Array.isArray(data.items) ? data.items : [];
+
+          if (!items.length) {
+            historyList.innerHTML = '<div class="small">No history yet.</div>';
+            return;
+          }
+
+          historyList.innerHTML = items
+            .map((item) => {
+              const prompt = escapeHtml(item.prompt || "");
+              const completion = escapeHtml(item.completion || "");
+              return `
+                <article class="history-item">
+                  <p class="prompt">${prompt}</p>
+                  <p class="completion">${completion}</p>
+                </article>
+              `;
+            })
+            .join("");
+        } catch (err) {
+          historyList.innerHTML = `<div class="small">Failed to load history.</div>`;
+        }
+      }
+
+      form.addEventListener("submit", async (event) => {
+        event.preventDefault();
+        runBtn.disabled = true;
+        setStatus("Running inference...");
+
+        const body = {
+          prompt: form.prompt.value.trim(),
+          max_new_tokens: Number(form.max_new_tokens.value),
+          temperature: Number(form.temperature.value),
+        };
+
+        try {
+          const res = await fetch("/v1/infer", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(body),
+          });
+
+          const data = await res.json();
+          if (!res.ok) {
+            throw new Error(data?.detail || "Inference request failed");
+          }
+
+          completionText.textContent = data.completion || "(empty completion)";
+          metaLine.textContent = `request_id: ${data.request_id} | model: ${data.model_id} | latency_ms: ${data.model_latency_ms}`;
+          setStatus("Inference completed.");
+          await loadHistory();
+        } catch (err) {
+          setStatus(err.message || "Request failed.", true);
+        } finally {
+          runBtn.disabled = false;
+        }
+      });
+
+      clearBtn.addEventListener("click", () => {
+        form.prompt.value = "";
+        completionText.textContent = "Output will appear here.";
+        metaLine.textContent = "No request yet.";
+        setStatus("");
+      });
+
+      refreshBtn.addEventListener("click", loadHistory);
+      loadHistory();
+    </script>
+  </body>
+</html>

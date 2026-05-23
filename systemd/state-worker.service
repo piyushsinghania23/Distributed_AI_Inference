@@ -1,0 +1,16 @@
+[Unit]
+Description=Distributed AI State Worker
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/distributed-ai/workers/state-worker
+EnvironmentFile=/etc/distributed-ai/state-worker.env
+ExecStart=/usr/bin/npm run start
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

@@ -1,0 +1,9 @@
+aws_region       = "us-east-1"
+project_name     = "distributed-ai-inference"
+instance_type    = "t3.small"
+key_name         = "replace-with-your-keypair-name"
+allowed_ssh_cidr = "x.x.x.x/32"
+
+# Must point at this repository (or your fork) so instances can clone the deploy code.
+repo_url = "https://github.com/<your-org>/<your-repo>.git"
+repo_ref = "main"

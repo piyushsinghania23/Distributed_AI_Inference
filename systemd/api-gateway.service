@@ -1,0 +1,16 @@
+[Unit]
+Description=Distributed AI Public API Gateway
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=ubuntu
+WorkingDirectory=/opt/distributed-ai/api-gateway
+EnvironmentFile=/etc/distributed-ai/api-gateway.env
+ExecStart=/bin/bash -lc '/opt/distributed-ai/api-gateway/.venv/bin/uvicorn app:app --host 0.0.0.0 --port ${API_PORT:-8080}'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
